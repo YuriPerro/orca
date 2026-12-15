@@ -39,7 +39,7 @@ export function applyRelease(previous, next, tag) {
   git('add', 'fork/base')
 }
 
-if (pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const [current, base] = readFileSync('fork/base', 'utf8').trim().split(' ')
   assert(desktop.test(current) && /^[a-f0-9]{40}$/.test(base))
   const latest = newest(

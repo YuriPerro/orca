@@ -3,8 +3,6 @@ on:
   schedule:
     - cron: '37 11 * * *'
   workflow_dispatch:
-  push:
-    branches: ['feat/fluid-loaders']
 
 permissions:
   contents: read
@@ -47,16 +45,14 @@ jobs:
           pnpm exec playwright install chromium --only-shell
           node fork/check-loaders.mjs
           git diff --exit-code
+          tar -czf desktop-validation.tar.gz out/main out/preload out/renderer fork/base fork/check-loaders.mjs
       - uses: actions/upload-artifact@v7
         if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
         with:
           name: desktop-validation-${{ steps.sync.outputs.tag }}
           retention-days: 3
           if-no-files-found: error
-          path: |
-            out/renderer/assets/*.css
-            fork/base
-            fork/check-loaders.mjs
+          path: desktop-validation.tar.gz
 
   promote:
     needs: validate
