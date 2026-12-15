@@ -1,0 +1,87 @@
+name: Desktop stable sync
+on:
+  schedule:
+    - cron: '37 11 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['feat/fluid-loaders']
+
+permissions:
+  contents: read
+concurrency:
+  group: desktop-stable
+  cancel-in-progress: false
+env:
+  ORCA_BACKGROUND_LAUNCH: '1'
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+jobs:
+  validate:
+    if: github.repository == 'YuriPerro/orca' && !github.event.repository.private
+    runs-on: macos-15
+    timeout-minutes: 45
+    outputs:
+      tree: ${{ steps.sync.outputs.tree }}
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: sync
+        run: node fork/sync.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-node@v6
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+      - name: Build desktop and test compiled animations
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build:electron-vite
+          pnpm run build:native
+          pnpm exec playwright install chromium --only-shell
+          node fork/check-loaders.mjs
+          git diff --exit-code
+      - uses: actions/upload-artifact@v7
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+        with:
+          name: desktop-validation-${{ steps.sync.outputs.tag }}
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            out/renderer/assets/*.css
+            fork/base
+            fork/check-loaders.mjs
+
+  promote:
+    needs: validate
+    if: github.ref == 'refs/heads/custom-stable' && needs.validate.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: sync
+        run: node fork/sync.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Push only the validated tree as a fast-forward
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.validate.outputs.tree }}
+        run: |
+          test "$(git write-tree)" = "$EXPECTED"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Sync desktop $(cat fork/base)"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/custom-stable
