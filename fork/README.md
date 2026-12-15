@@ -12,7 +12,7 @@ Every day at 11:37 UTC, or via Run workflow on `custom-stable`, Actions checks t
 
 The workflow applies the binary Git diff between official tags with a three-way merge, excluding upstream workflows and Dependabot. A changed base tag, overlap with fork tooling, merge conflict, test failure or failed build stops promotion. GitHub marks the run failed. Follow the Actions link and enable failed workflow notifications. For conflicts use a clean feature checkout, run `node fork/sync.mjs` with authenticated gh, resolve the files, record the reviewed tag and commit in fork/base, and validate again. Never force push.
 
-The read-only macOS job builds Electron and the native helpers and checks the compiled CSS in headless Chromium. The write job independently recreates the candidate on Linux and compares Git tree IDs before pushing a fast-forward. It does not install or execute candidate dependencies. No signing secrets are configured by this workflow. Keep the fork public and use standard GitHub-hosted runners only.
+The read-only macOS job builds Electron and the native helpers and checks the compiled CSS in headless Chromium. It checks test discovery and runs the cross-version wire suite against v1.4.199, v1.4.304 and the upstream release pinned in HEAD before the sync. The write job independently recreates the candidate on Linux and compares Git tree IDs before pushing a fast-forward. It does not install or execute candidate dependencies. No signing secrets are configured by this workflow. Keep the fork public and use standard GitHub-hosted runners only.
 
 ## Validation
 

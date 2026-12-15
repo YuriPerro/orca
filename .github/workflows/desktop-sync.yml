@@ -40,12 +40,25 @@ jobs:
         if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
         run: |
           pnpm install --frozen-lockfile
+          pnpm run check:test-file-runners
           pnpm run build:electron-vite
           pnpm run build:native
           pnpm exec playwright install chromium --only-shell
           node fork/check-loaders.mjs
           git diff --exit-code
           tar -czf desktop-validation.tar.gz out/main out/preload out/renderer fork/base fork/check-loaders.mjs
+      - name: Fetch wire compatibility fixtures and the last validated upstream release
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: |
+          read -r tag commit < <(git show HEAD:fork/base)
+          git fetch --depth=1 --no-tags https://github.com/stablyai/orca.git \
+            refs/tags/v1.4.199:refs/tags/v1.4.199 \
+            refs/tags/v1.4.304:refs/tags/v1.4.304 \
+            "refs/tags/$tag:refs/tags/$tag"
+          test "$(git rev-parse "$tag^{commit}")" = "$commit"
+      - name: Check cross-version wire compatibility
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: pnpm exec vitest run --config config/vitest.config.ts tests/e2e/cross-version-wire/ --maxWorkers=2
       - uses: actions/upload-artifact@v7
         if: steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'
         with:

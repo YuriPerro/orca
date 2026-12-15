@@ -282,6 +282,8 @@ export const VERIFY_CHECKS = [
     name: 'test file runners',
     args: ['config/scripts/ci/unit-selection/check-test-file-runners.mjs'],
     inputs: [
+      '.github/workflows/desktop-sync.yml',
+      'config/scripts/ci/unit-selection/check-test-file-runners.mjs',
       'config/scripts/ci/unit-selection/dependency-graph/ci-unit-files.mjs',
       'tests/playwright.config.ts',
       'mobile/vitest.config.ts'

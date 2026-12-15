@@ -7,6 +7,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript-api'
+import { parse } from 'yaml'
 import { defaultExclude } from 'vitest/config'
 import { UNIT_EXCLUDE, UNIT_INCLUDE } from './dependency-graph/ci-unit-files.mjs'
 
@@ -107,8 +108,11 @@ export const TEST_RUNNERS = [
     include: DEDICATED_UNIT_FILES,
     // Those jobs run config/vitest.config.ts, so a file there still needs a UNIT_INCLUDE name.
     within: UNIT_INCLUDE,
-    sources: ['.github/workflows/pr.yml', '.github/workflows/unit-tests.yml'],
-    mirrors: DEDICATED_UNIT_FILES.map((glob) => glob.replace(/\*\*$/, ''))
+    sources: ['.github/workflows/desktop-sync.yml'],
+    commands: DEDICATED_UNIT_FILES.map(
+      (glob) =>
+        `pnpm exec vitest run --config config/vitest.config.ts ${glob.replace(/\*\*$/, '')} --maxWorkers=2`
+    )
   },
   ...NON_UNIT_TEST_RUNNERS
 ]
@@ -127,7 +131,7 @@ export function isTestLike(file, source) {
 
 export function findRunnerDrift(runners, readSource) {
   const problems = []
-  for (const { name, sources = [], mirrors = [] } of runners) {
+  for (const { name, sources = [], mirrors = [], commands = [] } of runners) {
     const texts = sources.map((source) => [source, readSource(source)])
     for (const [source, text] of texts) {
       if (text === null) {
@@ -135,6 +139,23 @@ export function findRunnerDrift(runners, readSource) {
       }
     }
     const combined = texts.map(([, text]) => text ?? '').join('\n')
+    if (commands.length > 0) {
+      const job = parse(combined)?.jobs?.validate
+      const validatesFork =
+        job?.if === "github.repository == 'YuriPerro/orca' && !github.event.repository.private" &&
+        !job['continue-on-error']
+      const enabled = job?.steps?.filter(
+        (step) =>
+          !step['continue-on-error'] &&
+          (step.if === undefined ||
+            step.if === "steps.sync.outputs.changed == 'true' || github.event_name != 'schedule'")
+      )
+      for (const command of commands) {
+        if (!validatesFork || !enabled?.some((step) => step.run?.trim() === command)) {
+          problems.push(`${name}: ${sources.join(', ')} must run ${command} in validate`)
+        }
+      }
+    }
     for (const literal of mirrors) {
       if (!combined.includes(literal)) {
         problems.push(`${name}: ${sources.join(', ')} do not contain ${JSON.stringify(literal)}`)
