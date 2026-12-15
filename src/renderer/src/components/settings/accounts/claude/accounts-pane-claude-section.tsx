@@ -1,3 +1,4 @@
+import { AccountSignInButton } from '../account-sign-in-button'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
@@ -106,6 +107,10 @@ function ClaudeAccounts({
     claudeAccounts.accounts.some(
       (account) => account.email.toLowerCase() === systemDefaultEmail.toLowerCase()
     )
+  const signInSystem =
+    accountOwner.kind === 'local' && accountRuntime.runtime === 'host'
+      ? window.api.claudeAccounts.signInSystem
+      : undefined
   const systemLabel = t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')
   const showSystem = match(systemLabel, systemDefaultEmail)
   return (
@@ -178,6 +183,28 @@ function ClaudeAccounts({
                   accountRuntime.label
                 ])}
                 selecting={claudeAction === 'select:system'}
+                signIn={
+                  signInSystem && (
+                    <AccountSignInButton
+                      identity={`Claude · ${systemLabel}`}
+                      shared="Claude"
+                      label={
+                        systemDefaultEmail
+                          ? t('accounts.claude.signInAgain', 'Sign in again')
+                          : t('accounts.claude.signIn', 'Sign in')
+                      }
+                      disabled={
+                        model.claudeAccountsLoaded === false ||
+                        claudeAction !== 'idle' ||
+                        accountRuntimeUnavailable ||
+                        model.wslCapabilitiesLoading
+                      }
+                      pending={claudeAction === 'reauth:system'}
+                      onCancel={window.api.claudeAccounts.cancelPendingLogin}
+                      onSignIn={() => void runClaudeAccountAction('reauth:system', signInSystem)}
+                    />
+                  )
+                }
                 info={
                   !systemClaudeNeedsSignIn &&
                   summary.systemUsage && <AccountUsageDetails limits={summary.systemUsage} />

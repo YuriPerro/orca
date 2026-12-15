@@ -38,7 +38,9 @@ export class ClaudeAccountRegistration {
     private readonly deps: {
       store: ClaudeAccountStore
       rateLimits: ClaudeAccountUsage
-      runtimeAuth: ClaudeAccountRuntime
+      runtimeAuth: ClaudeAccountRuntime & {
+        router: { systemLoginConfigDir: () => Promise<string | undefined> }
+      }
       selection: ClaudeAccountSelection
     }
   ) {}
@@ -49,9 +51,22 @@ export class ClaudeAccountRegistration {
   }
 
   async signIn(
-    request: ClaudeSignInRequest,
+    request: ClaudeSignInRequest | 'system',
     login: (folder: ClaudeCommandConfig) => Promise<void>
   ): Promise<ClaudeRateLimitAccountsState> {
+    if (request === 'system') {
+      const { runtimeAuth, selection } = this.deps
+      const dir = await runtimeAuth.router.systemLoginConfigDir()
+      await login({
+        windowsPath: dir ?? runtimeAuth.router.systemDefaultHome(),
+        linuxPath: null,
+        wslDistro: null,
+        useDefaultConfig: dir === undefined
+      })
+      invalidateClaudeLoginRenewalChecks()
+      selection.refreshUsage(undefined, { runtime: 'host' })
+      return selection.list()
+    }
     const { accountId, target, folder } = await this.prepare(request)
     const signIn = { accountId, ...target }
     try {

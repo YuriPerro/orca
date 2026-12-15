@@ -1,12 +1,10 @@
-import { LogIn } from 'lucide-react'
-import { LoadingSpinner } from '../../../ui/LoadingSpinner'
+import { AccountSignInButton } from '../account-sign-in-button'
 import type { ClaudeRateLimitAccountsState } from '../../../../../../shared/agent-accounts/managed-account-types'
 import { getManagedAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { signInClaudeAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
-import { Button } from '../../../ui/button'
 import { ButtonGroup } from '../../../ui/button-group'
 import {
   getProviderAccountRuntime,
@@ -156,20 +154,16 @@ export function renderClaudeAccountRow(
   const offersSignInLink = canOfferClaudeSignInLink(accountRuntimeView.runtime)
   const needsSignIn = account.needsSignIn === true
   const signInAgainButton = (
-    <Button
-      type="button"
-      size="toolbar"
-      variant="outline"
-      aria-label={`${signInAgainLabel} · ${identity}`}
-      disabled={isBusy}
-      onClick={(event) => {
-        event.stopPropagation()
-        void reauthenticate(false)
-      }}
-    >
-      {isReauthing ? <LoadingSpinner className="size-3.5" /> : <LogIn />}
-      {signInAgainLabel}
-    </Button>
+    <AccountSignInButton
+      identity={identity}
+      label={signInAgainLabel}
+      disabled={isBusy || isEditing}
+      pending={isReauthing}
+      onCancel={
+        accountOwner.kind === 'local' ? window.api.claudeAccounts.cancelPendingLogin : undefined
+      }
+      onSignIn={() => void reauthenticate(false)}
+    />
   )
 
   const selectAccount = needsSignIn
@@ -209,7 +203,7 @@ export function renderClaudeAccountRow(
         )
       }
       orderHandle={orderHandle}
-      stackActions={needsSignIn}
+      stackActions
       label={identity}
       selecting={claudeAction === `select:${account.id}`}
       tags={
@@ -254,21 +248,19 @@ export function renderClaudeAccountRow(
       selectDisabled={isBusy}
       actions={
         <>
-          {needsSignIn ? (
-            offersSignInLink ? (
-              <ButtonGroup>
-                {signInAgainButton}
-                <ClaudeSignInLinkMenu
-                  variant="outline"
-                  className="size-7"
-                  disabled={isRemoteAccountScope || isBusy}
-                  onCopyLink={() => void reauthenticate(true)}
-                />
-              </ButtonGroup>
-            ) : (
-              signInAgainButton
-            )
-          ) : null}
+          {needsSignIn && offersSignInLink ? (
+            <ButtonGroup>
+              {signInAgainButton}
+              <ClaudeSignInLinkMenu
+                variant="outline"
+                className="size-7"
+                disabled={isRemoteAccountScope || isBusy}
+                onCopyLink={() => void reauthenticate(true)}
+              />
+            </ButtonGroup>
+          ) : (
+            signInAgainButton
+          )}
           <AccountRowMoreMenu
             reapply={
               isActive && selectAccount
@@ -287,16 +279,6 @@ export function renderClaudeAccountRow(
               onRename: () =>
                 setRenameTarget(renameTargetFor('claude', account, accountRuntimeView))
             }}
-            signInAgain={
-              needsSignIn
-                ? undefined
-                : {
-                    label: signInAgainLabel,
-                    disabled: isBusy,
-                    pending: isReauthing,
-                    onSignInAgain: () => void reauthenticate(false)
-                  }
-            }
             copySignInLink={
               !needsSignIn && offersSignInLink
                 ? {

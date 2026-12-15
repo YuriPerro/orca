@@ -1,3 +1,5 @@
+import { getSystemCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
+import { signInSystemCodex } from '../login/system-codex-login'
 import { randomUUID } from 'node:crypto'
 import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
@@ -97,6 +99,20 @@ export class CodexAccountRegistration {
       await this.dependencies.managedHomes.removeUnlessUnproven(error, managedHomePath, accountId)
       throw error
     }
+  }
+
+  async signInSystem(): Promise<CodexRateLimitAccountsState> {
+    const { selection, login, runtimeHome, store } = this.dependencies
+    if ((await selection.snapshot()).systemDefault?.authKind === 'api-key') {
+      throw new Error('Codex uses a custom provider or API key.')
+    }
+    await signInSystemCodex(getSystemCodexHomePath(), login)
+    const target = { runtime: 'host' } as const
+    if (!getSelectedCodexAccountIdForTarget(store.getSettings(), target)) {
+      runtimeHome.syncForCurrentSelection(target)
+    }
+    this.startQuotaRefresh(undefined, target)
+    return selection.snapshot()
   }
 
   async reauthenticate(

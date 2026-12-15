@@ -138,6 +138,10 @@ export class CodexAccountService {
     return this.selection.list()
   }
 
+  signInSystem(): Promise<CodexRateLimitAccountsState> {
+    return this.serializeMutation(() => this.registration.signInSystem())
+  }
+
   async addAccount(target?: CodexAccountAddTarget): Promise<CodexRateLimitAccountsState> {
     this.supersedePendingLogin()
     return this.serializeMutation(() => this.registration.add(target))

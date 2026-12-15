@@ -27812,6 +27812,9 @@
   },
   "accounts": {
     "directory": {
+      "cancelFailed": "Could not cancel sign-in. Try again.",
+      "sharedGoogle": "Choose this account in Google. The account you choose becomes the shared agy login for chats and terminals on this host. Choosing another account may save it as a new account.",
+      "sharedLogin": "This updates the default {{provider}} login on this device, including other apps and terminals that use it. Your managed account selection stays the same.",
       "selected": "Current accounts",
       "keep": "Running sessions stay on the previous account.",
       "restart": "Eligible sessions restart on the new account, interrupting any work in progress.",

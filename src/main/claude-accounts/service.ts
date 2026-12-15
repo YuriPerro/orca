@@ -60,7 +60,10 @@ export class ClaudeAccountService {
     private readonly rateLimits: ClaudeAccountUsage,
     private readonly runtimeAuth: ClaudeAccountRuntime &
       Pick<ClaudeRuntimeAuthService, 'getRuntimeConfigDir'> & {
-        router: Pick<ClaudeRuntimeAuthService['router'], 'userHome' | 'systemDefaultLoginAsync'>
+        router: Pick<
+          ClaudeRuntimeAuthService['router'],
+          'userHome' | 'systemDefaultLoginAsync' | 'systemLoginConfigDir'
+        >
       },
     private readonly runLoginCommand = runClaudeCommandProcess
   ) {
@@ -70,12 +73,8 @@ export class ClaudeAccountService {
     this.selection = new ClaudeAccountSelection(store, rateLimits, runtimeAuth, (outcome) =>
       this.selectionSettled(outcome)
     )
-    this.registration = new ClaudeAccountRegistration({
-      store,
-      rateLimits,
-      runtimeAuth,
-      selection: this.selection
-    })
+    const selection = this.selection
+    this.registration = new ClaudeAccountRegistration({ store, rateLimits, runtimeAuth, selection })
   }
 
   private readonly runProxiedLoginCommand: typeof runClaudeCommandProcess = (
@@ -124,6 +123,10 @@ export class ClaudeAccountService {
     copyLink = false
   ): Promise<ClaudeRateLimitAccountsState> {
     return this.signInHidden({ runtime: target.runtime, wslDistro: target.wslDistro }, copyLink)
+  }
+
+  signInSystem(): Promise<ClaudeRateLimitAccountsState> {
+    return this.signInHidden('system', false)
   }
 
   reauthenticateAccount(
@@ -309,7 +312,7 @@ export class ClaudeAccountService {
   }
 
   private signInHidden(
-    request: ClaudeSignInRequest,
+    request: ClaudeSignInRequest | 'system',
     copyLink: boolean
   ): Promise<ClaudeRateLimitAccountsState> {
     this.supersedePendingLogin()

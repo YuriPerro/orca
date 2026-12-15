@@ -50,6 +50,7 @@ it('tells chat checks only when a selection settles, and none while it is uncert
       copiedLoginIntoSystemDefault: () => false,
       coveredBySystemDefault: () => false,
       userHome: '/unused',
+      systemLoginConfigDir: async () => undefined,
       systemDefaultLoginAsync: async () => null
     },
     syncForCurrentSelection: vi.fn(async () => {}),

@@ -1,8 +1,7 @@
-import { LogIn } from 'lucide-react'
+import { AccountSignInButton } from '../account-sign-in-button'
 import type { Translate } from '@/i18n/use-translate'
 import type { AntigravityAccountSummary } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { getOptionalEmailAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
-import { Button } from '../../../ui/button'
 import { AccountCard } from '../account-card'
 import { AccountCardUsage, AccountUsageDetails } from '../account-card-usage'
 import type {
@@ -90,10 +89,9 @@ export function AntigravitySavedAccountCard({
   const isEditing = rename?.editingId === account.id
   const renaming = rename?.pendingIds.has(account.id) === true
   const signInAgainLabel = t('accounts.antigravity.signInAgain', 'Sign in again')
-  const menuSignInAgain = !expired && signInAgain
   const current = active && !drifted && !adc && !expired
   const moreMenu =
-    current || rename || menuSignInAgain || onTogglePause || canRemove ? (
+    current || rename || onTogglePause || canRemove ? (
       <AccountRowMoreMenu
         accountLabel={label}
         reapply={current ? { disabled: busy || isEditing, onSelect } : undefined}
@@ -101,15 +99,6 @@ export function AntigravitySavedAccountCard({
         rename={
           rename
             ? { disabled: busy, pending: renaming, onRename: () => rename.start(account) }
-            : undefined
-        }
-        signInAgain={
-          menuSignInAgain
-            ? {
-                label: signInAgainLabel,
-                disabled: busy || signInAgain.disabled,
-                onSignInAgain: signInAgain.onClick
-              }
             : undefined
         }
         pause={onTogglePause ? { paused, disabled: busy, onToggle: onTogglePause } : undefined}
@@ -127,7 +116,7 @@ export function AntigravitySavedAccountCard({
   return (
     <AccountCard
       orderHandle={orderHandle}
-      stackActions={expired}
+      stackActions={Boolean(signInAgain)}
       title={
         isEditing && rename ? (
           <AccountNameInlineEdit
@@ -171,23 +160,17 @@ export function AntigravitySavedAccountCard({
       selecting={selecting}
       selectDisabled={busy}
       actions={
-        (expired && signInAgain) || moreMenu ? (
+        signInAgain || moreMenu ? (
           <>
-            {expired && signInAgain ? (
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                disabled={busy || signInAgain.disabled}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  signInAgain.onClick()
-                }}
-              >
-                <LogIn />
-                {signInAgainLabel}
-              </Button>
-            ) : null}
+            {signInAgain && (
+              <AccountSignInButton
+                shared="Antigravity"
+                identity={label}
+                label={signInAgainLabel}
+                disabled={busy || isEditing || signInAgain.disabled}
+                onSignIn={signInAgain.onClick}
+              />
+            )}
             {moreMenu}
           </>
         ) : null

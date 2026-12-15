@@ -1,5 +1,4 @@
-import { LogIn } from 'lucide-react'
-import { LoadingSpinner } from '../../../ui/LoadingSpinner'
+import { AccountSignInButton } from '../account-sign-in-button'
 import type { CodexRateLimitAccountsState } from '../../../../../../shared/agent-accounts/managed-account-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -19,7 +18,6 @@ import {
 } from '../scope/accounts-pane-runtime'
 import { renameTargetFor, type AccountsPaneSectionModel } from '../accounts-pane-types'
 import { getManagedAccountPrimaryLabel } from '../../../../../../shared/agent-accounts/managed-account-display-names'
-import { Button } from '../../../ui/button'
 import { AccountNameInlineEdit } from '../account-name-inline-edit'
 import { AccountRowMoreMenu } from '../account-row-more-menu'
 import { AccountCard, AccountCardTag } from '../account-card'
@@ -198,7 +196,7 @@ export function renderCodexAccountRow(
         )
       }
       orderHandle={orderHandle}
-      stackActions={rowNeedsSignIn}
+      stackActions
       label={identity}
       selecting={codexAction === `select:${account.id}`}
       tags={
@@ -242,26 +240,18 @@ export function renderCodexAccountRow(
       selectDisabled={isBusy}
       actions={
         <>
-          {rowNeedsSignIn ? (
-            <Button
-              type="button"
-              size="toolbar"
-              variant="outline"
-              aria-label={`${signInAgainLabel} · ${identity}`}
-              disabled={isBusy}
-              onClick={(event) => {
-                event.stopPropagation()
-                void reauthenticate()
-              }}
-            >
-              {isReauthing ? (
-                <LoadingSpinner className="size-3.5" />
-              ) : (
-                <LogIn className="@max-[250px]:hidden" />
-              )}
-              {signInAgainLabel}
-            </Button>
-          ) : null}
+          <AccountSignInButton
+            identity={identity}
+            label={signInAgainLabel}
+            disabled={isBusy || isEditing}
+            pending={isReauthing}
+            onCancel={
+              accountOwner.kind === 'local'
+                ? window.api.codexAccounts.cancelPendingLogin
+                : undefined
+            }
+            onSignIn={() => void reauthenticate()}
+          />
           <AccountRowMoreMenu
             reapply={
               isActive && selectAccount
@@ -279,16 +269,6 @@ export function renderCodexAccountRow(
               pending: isRenaming,
               onRename: () => setRenameTarget(renameTargetFor('codex', account, accountRuntimeView))
             }}
-            signInAgain={
-              rowNeedsSignIn
-                ? undefined
-                : {
-                    label: signInAgainLabel,
-                    disabled: isBusy,
-                    pending: isReauthing,
-                    onSignInAgain: () => void reauthenticate()
-                  }
-            }
             pause={
               pauseControl
                 ? {

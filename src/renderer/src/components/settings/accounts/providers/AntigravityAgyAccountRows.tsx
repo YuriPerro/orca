@@ -1,4 +1,5 @@
-import { AlertCircle, LogIn, RefreshCw, Save, UserPlus } from 'lucide-react'
+import { AccountSignInButton } from '../account-sign-in-button'
+import { AlertCircle, RefreshCw, Save, UserPlus } from 'lucide-react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { AntigravityAccountState } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { agyAccountSearchText, agyAccountView } from './antigravity-account-view'
@@ -69,15 +70,13 @@ export function AntigravityAgyAccountRows({
     })
   const signInAgainButton =
     signIn && !adc ? (
-      <Button
-        size="xs"
-        variant="outline"
+      <AccountSignInButton
+        shared="Antigravity"
+        identity={state?.currentAccount?.email ?? 'Antigravity'}
+        label={t('accounts.antigravity.signInAgain', 'Sign in again')}
         disabled={busy || signIn.signInDisabled}
-        onClick={signIn.addAccount}
-      >
-        <LogIn />
-        {t('accounts.antigravity.signInAgain', 'Sign in again')}
-      </Button>
+        onSignIn={signIn.addAccount}
+      />
     ) : null
   const saveCurrent = (
     <Button size="xs" variant="ghost-muted" disabled={busy} onClick={() => run('AddCurrent')}>
@@ -216,6 +215,7 @@ export function AntigravityAgyAccountRows({
     cards.push(
       <AntigravityAgySignedInCard
         key="current"
+        signIn={signInAgainButton}
         error={currentError}
         busy={busy}
         onShow={() => run('ReadCurrent')}
@@ -262,15 +262,12 @@ export function AntigravityAgyAccountRows({
             </span>
           ))
         }
+        stackActions
         actions={
-          expired ? (
-            <>
-              {identityKnown ? saveCurrent : null}
-              {signInAgainButton}
-            </>
-          ) : (
-            saveCurrent
-          )
+          <>
+            {!expired || identityKnown ? saveCurrent : null}
+            {signInAgainButton}
+          </>
         }
       />
     )
@@ -325,7 +322,7 @@ export function AntigravityAgyAccountRows({
               rename={rename}
               signInAgain={
                 !adc && signIn
-                  ? { disabled: signIn.signInDisabled, onClick: signIn.addAccount }
+                  ? { disabled: signIn.signInDisabled || signingIn, onClick: signIn.addAccount }
                   : undefined
               }
               savedAccountFallback={savedAccountFallback}
@@ -350,6 +347,9 @@ export function AntigravityAgyAccountRows({
           }
         />
       ) : null}
+      {!showSetup && !signingIn && signInAlert && !currentExpiredAt && state?.currentAccount
+        ? signInAlert
+        : null}
       {cards}
       {showSetup && addsAccount && (
         <div data-settings-row="" className="flex flex-wrap items-center gap-3 py-3">

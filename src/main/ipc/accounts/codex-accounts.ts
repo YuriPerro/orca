@@ -47,6 +47,7 @@ export function registerCodexAccountHandlers(
     }
     forgetStaleCodexPanes(args.ptyIds.filter((ptyId): ptyId is string => typeof ptyId === 'string'))
   })
+  ipc.handle('codexAccounts:signInSystem', () => codexAccounts.signInSystem())
   ipc.handle('codexAccounts:list', () => codexAccounts.listAccounts())
   ipc.handle('codexAccounts:add', (_event, args?: CodexAccountAddTarget) =>
     codexAccounts.addAccount(args)

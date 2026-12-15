@@ -102,20 +102,11 @@ async function runCodexLoginProcess(
     })
 
     let settled = false
-    let output = ''
-    const appendOutput = (chunk: Buffer): void => {
-      output = `${output}${chunk.toString()}`
-      if (output.length > MAX_LOGIN_OUTPUT_CHARS) {
-        output = output.slice(-MAX_LOGIN_OUTPUT_CHARS)
-      }
-    }
-
     // Browser link is on stderr, device-auth on stdout; per-stream buffers stop interleaving splits.
     let publishedAuthUrl = false
     const readLoginStream = (): ((chunk: Buffer) => void) => {
       let text = ''
       return (chunk) => {
-        appendOutput(chunk)
         if (publishedAuthUrl) {
           return
         }
@@ -248,14 +239,8 @@ async function runCodexLoginProcess(
           resolvePromise()
           return
         }
-        const trimmedOutput = output.trim()
-        rejectPromise(
-          new Error(
-            trimmedOutput
-              ? `Codex login failed: ${trimmedOutput}`
-              : `Codex login exited with code ${code ?? 'unknown'}.`
-          )
-        )
+        // CLI output can include a private OAuth link.
+        rejectPromise(new Error('Codex sign-in failed. Please try again.'))
       })
     }
 

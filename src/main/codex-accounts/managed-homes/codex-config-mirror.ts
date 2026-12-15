@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { getSystemCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
 import { join } from 'node:path'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { createIntegrationStateFileCache } from '../../credentials/integration-state-file-cache'
@@ -32,11 +32,11 @@ export type CanonicalCodexConfig = {
 
 export class CodexConfigMirror {
   private readonly hostSkipsOpenAiAuth = createIntegrationStateFileCache({
-    filePath: () => join(homedir(), '.codex', 'config.toml'),
+    filePath: () => join(getSystemCodexHomePath(), 'config.toml'),
     readFromDisk: () => {
       try {
         return codexModelProviderSkipsOpenAiAuth(
-          this.readHostConfigContents(join(homedir(), '.codex', 'config.toml'))
+          this.readHostConfigContents(join(getSystemCodexHomePath(), 'config.toml'))
         )
       } catch (error) {
         if (!isDefinitiveAbsence(error)) {
@@ -238,7 +238,7 @@ export class CodexConfigMirror {
   }
 
   private readHostConfig(): CanonicalCodexConfig | null {
-    const sourceHomePath = join(homedir(), '.codex')
+    const sourceHomePath = getSystemCodexHomePath()
     const primaryConfigPath = join(sourceHomePath, 'config.toml')
     if (!existsSync(primaryConfigPath)) {
       return null

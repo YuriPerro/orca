@@ -7,10 +7,12 @@ import { AccountCard } from '../account-card'
 export function AntigravityAgySignedInCard({
   error,
   busy,
+  signIn,
   onShow
 }: {
   error: React.ReactNode
   busy?: boolean
+  signIn?: React.ReactNode
   onShow: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -27,6 +29,7 @@ export function AntigravityAgySignedInCard({
           </span>
         )
       }
+      signIn={signIn}
       actions={
         <Button size="xs" variant="ghost-muted" disabled={busy} onClick={onShow}>
           <Eye />

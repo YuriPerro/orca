@@ -1,3 +1,4 @@
+import { AccountSignInButton } from '../account-sign-in-button'
 import type { Translate } from '@/i18n/use-translate'
 import { selectCodexProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { AccountCard } from '../account-card'
@@ -38,6 +39,12 @@ export function renderCodexSystemDefaultButton(
     codexAccounts,
     isRemoteAccountScope
   )
+  const signInSystem =
+    accountOwner.kind === 'local' &&
+    accountRuntime.runtime === 'host' &&
+    systemCodexIdentity?.authKind !== 'api-key'
+      ? window.api.codexAccounts.signInSystem
+      : undefined
   const title = t('auto.components.settings.AccountsPane.f2a265f8c7', 'System default')
   const reading =
     systemCodexNeedsSignIn || systemCodexIdentity?.authKind === 'api-key'
@@ -52,6 +59,28 @@ export function renderCodexSystemDefaultButton(
       title={title}
       label={joinAccountDetails(['Codex', title, systemCodexIdentity?.email, accountRuntime.label])}
       selecting={codexAction === 'select:system'}
+      signIn={
+        signInSystem && (
+          <AccountSignInButton
+            identity={`Codex · ${title}`}
+            shared="Codex"
+            label={
+              systemCodexIdentity?.authKind === 'oauth'
+                ? t('accounts.codex.signInAgain', 'Sign in again')
+                : t('accounts.claude.signIn', 'Sign in')
+            }
+            disabled={
+              model.codexAccountsLoaded === false ||
+              codexAction !== 'idle' ||
+              accountRuntimeUnavailable ||
+              model.wslCapabilitiesLoading
+            }
+            pending={codexAction === 'reauth:system'}
+            onCancel={window.api.codexAccounts.cancelPendingLogin}
+            onSignIn={() => void runCodexAccountAction('reauth:system', signInSystem)}
+          />
+        )
+      }
       info={reading && <AccountUsageDetails limits={reading} />}
       usage={
         !systemCodexNeedsSignIn && systemCodexIdentity?.authKind !== 'api-key' ? (

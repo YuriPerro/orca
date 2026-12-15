@@ -7,6 +7,7 @@ import type { ClaudeHostSelectionChange } from '../../../shared/agent-accounts/c
 import type { PreloadApi } from '../../api-types'
 
 export const claudeAccountsApi = {
+  signInSystem: () => ipcRenderer.invoke('claudeAccounts:signInSystem'),
   list: () => ipcRenderer.invoke('claudeAccounts:list'),
   add: (args?: { runtime?: 'host' | 'wsl'; wslDistro?: string | null; copyLink?: boolean }) =>
     ipcRenderer.invoke('claudeAccounts:add', args),

@@ -57,7 +57,8 @@ export function AccountCard({
   info,
   usage,
   actions,
-  stackActions = false,
+  signIn,
+  stackActions = Boolean(signIn),
   onSelect,
   selecting = false,
   selectDisabled = false
@@ -75,6 +76,7 @@ export function AccountCard({
   info?: React.ReactNode
   usage?: React.ReactNode
   actions?: React.ReactNode
+  signIn?: React.ReactNode
   stackActions?: boolean
   onSelect?: () => void
   selecting?: boolean
@@ -182,7 +184,10 @@ export function AccountCard({
             )}
           >
             {active ? (
-              <span aria-hidden="true" className="w-16 shrink-0 @max-[460px]:hidden" />
+              <span
+                aria-hidden="true"
+                className={stackActions ? 'hidden' : 'w-16 shrink-0 @max-[460px]:hidden'}
+              />
             ) : onSelect ? (
               <Button
                 type="button"
@@ -212,6 +217,7 @@ export function AccountCard({
                 )}
               </Button>
             ) : null}
+            {signIn}
             {rowActions}
             {onSelect && !rowActions ? (
               <span className="size-7 shrink-0" aria-hidden="true" />

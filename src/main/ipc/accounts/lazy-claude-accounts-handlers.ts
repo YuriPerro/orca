@@ -4,6 +4,7 @@ import type { MoveUnheldClaudeSessions } from './claude-accounts'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 
 const CLAUDE_ACCOUNT_IPC_CHANNELS = [
+  'claudeAccounts:signInSystem',
   'claudeAccounts:list',
   'claudeAccounts:add',
   'claudeAccounts:cancelPendingLogin',

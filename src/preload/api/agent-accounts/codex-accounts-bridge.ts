@@ -3,6 +3,7 @@ import { CODEX_PENDING_LOGIN_URL_CHANGED_CHANNEL } from '../../../shared/agent-a
 import type { PreloadApi } from '../../api-types'
 
 export const codexAccountsApi = {
+  signInSystem: () => ipcRenderer.invoke('codexAccounts:signInSystem'),
   list: () => ipcRenderer.invoke('codexAccounts:list'),
   add: (args?: { runtime?: 'host' | 'wsl'; wslDistro?: string | null }) =>
     ipcRenderer.invoke('codexAccounts:add', args),

@@ -28638,6 +28638,9 @@
     },
     "remoteScopeAccountsAddHere": "Mostrando contas gerenciadas por {{value0}}. Novas contas são conectadas lá; você conclui no navegador deste dispositivo.",
     "directory": {
+      "cancelFailed": "Não foi possível cancelar o login. Tente novamente.",
+      "sharedGoogle": "Escolha esta conta no Google. O agy usará a conta escolhida nas conversas e nos terminais deste host. Se você escolher outra conta, o Orca poderá salvá-la como uma nova conta.",
+      "sharedLogin": "Isso atualiza o login padrão do {{provider}} neste dispositivo, inclusive em outros aplicativos e terminais que o usam. A seleção de contas gerenciadas permanece igual.",
       "active": "Ativa",
       "addProvider": "Adicionar conta {{provider}}",
       "auto": "Tentar a próxima conta elegível quando um limite de uso for atingido.",

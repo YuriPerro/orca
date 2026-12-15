@@ -17,6 +17,7 @@ export function registerClaudeAccountIpcHandlers(
   moveUnheldSessions: MoveUnheldClaudeSessions,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
+  ipc.handle('claudeAccounts:signInSystem', () => claudeAccounts.signInSystem())
   ipc.handle('claudeAccounts:list', () => claudeAccounts.listAccountsAsync())
   ipc.handle(
     'claudeAccounts:add',

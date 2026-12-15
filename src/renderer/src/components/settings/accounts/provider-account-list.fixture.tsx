@@ -125,9 +125,9 @@ function ProviderAccountsFixture({
     accounts: codexList,
     activeAccountId: provider === 'codex' ? activeId : null,
     systemDefault: {
-      hasAuth: true,
-      authKind: 'oauth',
-      email: 'alex-eng@acme.dev',
+      hasAuth: count > 0,
+      authKind: count ? 'oauth' : 'none',
+      email: count ? 'alex-eng@acme.dev' : null,
       providerAccountId: null,
       workspaceLabel: null
     }
@@ -177,8 +177,8 @@ function ProviderAccountsFixture({
     codexAction: 'idle',
     visibleCodexAccounts: codexList,
     systemCodexActive: activeId === null,
-    systemCodexNeedsSignIn: false,
-    systemCodexMissingSignIn: false,
+    systemCodexNeedsSignIn: count === 0,
+    systemCodexMissingSignIn: count === 0,
     systemCodexIdentity: codexAccounts.systemDefault,
     activeCodexAuthWarning: null,
     activeCodexAccountId: provider === 'codex' ? activeId : null,
@@ -208,40 +208,27 @@ function ProviderAccountsFixture({
   )
 }
 
-export const claudeEmpty = defineFixture({
-  width: 640,
-  render: () => <ProviderAccountsFixture provider="claude" count={0} />
-})
+function mockSystemLogin() {
+  window.api.claudeAccounts.signInSystem = async () => ({ accounts: [], activeAccountId: null })
+  window.api.codexAccounts.signInSystem = async () => ({ accounts: [], activeAccountId: null })
+}
 
-export const claudeOne = defineFixture({
-  width: 640,
-  render: () => <ProviderAccountsFixture provider="claude" count={1} />
-})
+function providerFixture(provider: 'claude' | 'codex', count: number, width = 640) {
+  return defineFixture({
+    width,
+    setup: mockSystemLogin,
+    render: () => <ProviderAccountsFixture provider={provider} count={count} />
+  })
+}
 
-export const claudeThree = defineFixture({
-  width: 640,
-  render: () => <ProviderAccountsFixture provider="claude" count={3} />
-})
-
-export const claudeMany = defineFixture({
-  width: 640,
-  render: () => <ProviderAccountsFixture provider="claude" count={25} />
-})
-
-export const claudeManyNarrow = defineFixture({
-  width: 360,
-  render: () => <ProviderAccountsFixture provider="claude" count={25} />
-})
-
-export const codexMany = defineFixture({
-  width: 640,
-  render: () => <ProviderAccountsFixture provider="codex" count={25} />
-})
-
-export const codexThree = defineFixture({
-  width: 640,
-  render: () => <ProviderAccountsFixture provider="codex" count={3} />
-})
+export const codexSignedOut = providerFixture('codex', 0, 360)
+export const claudeEmpty = providerFixture('claude', 0)
+export const claudeOne = providerFixture('claude', 1)
+export const claudeThree = providerFixture('claude', 3)
+export const claudeMany = providerFixture('claude', 25)
+export const claudeManyNarrow = providerFixture('claude', 25, 360)
+export const codexMany = providerFixture('codex', 25)
+export const codexThree = providerFixture('codex', 3)
 
 function ScopeSwitchFixture(): React.JSX.Element {
   const [scope, setScope] = useState<'local' | 'remote'>('local')

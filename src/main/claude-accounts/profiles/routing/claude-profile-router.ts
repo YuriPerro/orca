@@ -240,6 +240,11 @@ export class ClaudeProfileRouter {
     return this.homesCache.copiedLoginIntoSystemDefaultAsync()
   }
 
+  async systemLoginConfigDir(): Promise<string | undefined> {
+    await this.envReady
+    return readUserClaudeConfigDirAsSet(this.env)
+  }
+
   userConfigDir(): string | undefined {
     return readUserClaudeConfigDir(this.env)
   }
